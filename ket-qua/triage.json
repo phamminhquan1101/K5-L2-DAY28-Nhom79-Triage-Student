@@ -1,0 +1,202 @@
+[
+  {
+    "ep": "04-size-L1200-7",
+    "root_cause": "LBL",
+    "evidence": "lab l = 6.4 m, pred l = 3.86 m (tỉ lệ 1.66 > ngưỡng 1.3). Điểm LiDAR 787 (rất cao), cách xe 25.11 m, score 0.907, class 3 nhất quán. near_gap True (gap tại f7). Với 787 điểm, model có cơ sở ước tính kích thước tốt; nhãn nhiều khả năng ghi sai chiều dài. Giả thuyết thay thế: PRC (gap tại f7 gây lệch frame nhãn)."
+  },
+  {
+    "ep": "02-id-P20018-3",
+    "root_cause": "MDL",
+    "evidence": "id 1 frame (f3). Pred track 20018 (track_len 4) dao động giữa track nhãn 1118 và 1126, IoU 0.87, điểm LiDAR 40, cách xe 29.06 m, score 0.672. Hai track nhãn gần nhau đầu sequence khiến model gán pred ID sang nhãn khác."
+  },
+  {
+    "ep": "05-size-L1366-26",
+    "root_cause": "MDL",
+    "evidence": "Nhãn class 3 ba frame (26–28) dài 9,7, 8,9, 6,0 m, v2 dự đoán 5,8, 5,1, 3,4 m (0,60, 0,57, 0,57 lần nhãn) còn v1 9,4, 8,2, 5,5 m (0,92–0,97 lần). Trên 125 hộp class 3 v2 đã khớp, cả 125/125 bị gắn cờ size (tỉ số l/w/h so với nhãn > 1,3), còn v1 là 0/125; chiều dài trung vị nhãn 11,67 m, v1 11,59 m, v2 7,18 m (0,61 lần), nên độ co là của v2. 392 điểm ở 33,5 m, khoảng đứt ở frame 26 và 29. Giả thuyết còn lại: nhãn trôi kích thước (chiều dài nhãn 5,98–9,68 m trong track, CV 0,24; đám điểm dọc trục 13,5, 8,1, 5,8 m cũng giảm theo, và dài hơn nhãn 9,7 m ở frame 26) nên có thể có thêm LBL; nhưng v1 theo đúng nhãn còn v2 co đều khoảng 0,6 lần, nên phần lệch giữa v2 và nhãn là của mô hình. Phép đo phân biệt thêm: kiểm lại chiều dài thật của vật ở frame 26 (đám điểm 13,5 m so với nhãn 9,7 m) để biết nhãn có sai không."
+  },
+  {
+    "ep": "01-cls-L1404-50",
+    "root_cause": "MDL",
+    "evidence": "cls 7 frame (f50–f56, trừ f54). Nhãn class 2 nhưng v2 gán class 1 với score 0.936 và IoU 0.836 nhất quán. Điểm LiDAR trung vị 157 (rất cao), nhãn ổn định (yaw_jump 0.9°, size_jump 0.48 m²). Mô hình phân loại sai class xuyên suốt. Giả thuyết thay thế: LBL (label class sai); phân biệt bằng kiểm loại xe theo kích thước l=4.01 m theo quy định cuboid Ngày 24."
+  },
+  {
+    "ep": "01-id-P20271-54",
+    "root_cause": "MDL",
+    "evidence": "id 3 frame (f54–f56). Pred track 20271 lần lượt khớp track nhãn 1385 và 1404 (2 vật khác nhau), IoU 0.818, điểm LiDAR trung vị 135 (min 13 ở một frame). Hai track nhãn gần nhau khiến model dao động gán pred ID giữa hai nhãn."
+  },
+  {
+    "ep": "01-id-L1371-49",
+    "root_cause": "LBL",
+    "evidence": "lab_yaw_jump 178.8° (hướng nhãn lật 180° giữa các frame liền kề). Điểm LiDAR 16, cách xe 29.81 m, score 0.586 (thấp). v2 bỏ sót f46–48 trong khi v1 vẫn khớp; ID switch tại f49. Hướng nhãn lật 180° gây model bị rối. Cùng track với 01-miss-L1371-45."
+  },
+  {
+    "ep": "01-id-L1114-18",
+    "root_cause": "MDL",
+    "evidence": "id 1 frame (f18). v2 bỏ sót track 1114 ở f16–17 (2 frame liên tiếp) rồi reacquire bằng pred ID mới tại f18. v1 khớp liên tục suốt f15–21. Điểm LiDAR 58, cách xe 47.58 m, speed 9.57 m/s, nhãn ổn định (yaw_jump 3.0°). Mô hình mất track xe chạy nhanh rồi tái bắt bằng ID mới."
+  },
+  {
+    "ep": "03-id-L1125-13",
+    "root_cause": "MDL",
+    "evidence": "Nhãn class 5 gần đứng yên (1,2 m/s) ở 31,8 m: v2 khớp ở frame 5 (ID 20042), bỏ 7 frame (6–12) dù nhãn có 24, 5, 23, 26, 32, 13, 27 điểm, rồi khớp lại ở frame 13 với ID 20060 (IoU 0,58, score 0,64). v1 khớp 7/9 frame từ 5 đến 13 với một ID duy nhất (20043), còn v2 chỉ 2/9. Điểm đủ (≥ 13 điểm ở 6/7 frame bỏ) và v1 bắt được nên không phải SNS; mẫu hình trùng với suy giảm class 5 của v2 (ở 30–50 m recall 62,4% so với 87,6% ở v1). Giả thuyết còn lại: SNS vì frame 7 chỉ có 5 điểm; phép đo: trong 7 frame v2 bỏ (6–12), v1 khớp 5/7 và chỉ không khớp ở frame 7 (5 điểm) và frame 9 (26 điểm)."
+  },
+  {
+    "ep": "01-id-L1324-38",
+    "root_cause": "LBL",
+    "evidence": "Cả v1 (20209 → 20220) và v2 (20210 → 20221) đổi ID đúng ở frame 38 trên nhãn 1324 (21 điểm, 33,2 m, class 4). Ngoại suy vận tốc đều từ nhãn 1324 ở frame 36–37 rơi cách nhãn 1329 ở frame 38 chỉ 0,2 m nhưng cách chính nhãn 1324 là 4,1 m; từ nhãn 1329 rơi cách nhãn 1324 0,3 m so với 3,6 m cách chính nó. Hai vật cách nhau 4–6 m nên hai ID nhãn bị hoán đổi ở frame 38; kích thước nhãn 1324 cũng nhảy 1,3×0,8 → 2,3×0,8 m (CV diện tích 0,43). Giả thuyết còn lại: tracker tự hoán đổi ở cả hai bản (MDL), nhưng cả hai bản cùng đổi đúng frame nên nghiêng về nhãn; phép đo phân biệt: hoán đổi lại ID nhãn tại frame 38 rồi đếm lại IDSW của hai track."
+  },
+  {
+    "ep": "04-size-L1172-4",
+    "root_cause": "MDL",
+    "evidence": "Nhãn class 3 (xe dài) 3 frame (4–6) có chiều dài 10,0, 11,9, 12,2 m, v2 dự đoán 6,1, 7,7, 7,9 m (0,61–0,65 lần nhãn) còn v1 9,8, 12,5, 12,7 m. Trên 125 hộp class 3 v2 đã khớp, cả 125/125 bị gắn cờ size (tỉ số l/w/h so với nhãn > 1,3), còn v1 là 0/125; chiều dài trung vị nhãn 11,67 m, v1 11,59 m, v2 7,18 m (0,61 lần), nên độ co là của v2. 157 điểm ở 55,6 m; đám điểm dọc trục nhãn ở frame 6 dài 11,1 m (nhãn 12,2 m). Gần khoảng đứt (frame 4) nhưng v1 không lỗi ở cùng frame nên khoảng đứt không giải thích. Giả thuyết còn lại: nhãn sai kích thước (LBL), bị loại vì đám điểm khớp nhãn và v1 khớp nhãn."
+  },
+  {
+    "ep": "03-id-P20230-47",
+    "root_cause": "MDL",
+    "evidence": "id 1 frame (f47). Pred track 20230 đổi từ track nhãn 1346 sang 1353 tại f47, IoU 0.891, điểm LiDAR 24, cách xe 32.09 m, score 0.655. Cùng frame với episode 03-id-L1353-47: hai cặp (nhãn 1346/1353 × pred 20227/20230) hoán đổi gán chéo nhau cùng lúc."
+  },
+  {
+    "ep": "03-id-P20227-47",
+    "root_cause": "MDL",
+    "evidence": "Hai nhãn 1346 và 1353 đứng yên (tâm cách 6,75 m, IoU 0), có 36–41 điểm và 20–23 điểm ở 32–36 m trong frame 44–49. Ở frame 47 track dự đoán P20227 nhảy từ nhãn 1346 sang 1353 (dịch bù ego 6,8 m) và P20230 nhảy ngược lại (6,7 m): hai ID hoán đổi giữa hai xe đứng yên. v1 giữ ổn định (20230 trên 1346, 20233 trên 1353 ở frame 44–50) nên đây là lỗi riêng của v2, không phải nhãn (hai nhãn không đổi vị trí giữa frame 46 và 47). Điểm đủ để theo dõi nên không phải SNS. Giả thuyết còn lại: frame 47 nằm trong đoạn mất điểm sequence_03 frame 39–50 (SNS), nhưng hai nhãn này vẫn có ≥ 20 điểm nên không mất điểm; phép đo phân biệt: v1 vẫn khớp đúng cả hai nhãn ở cùng frame."
+  },
+  {
+    "ep": "05-size-L1110-0",
+    "root_cause": "LBL",
+    "evidence": "lab l = 6.97 m, pred l = 4.43 m (tỉ lệ 1.57 > ngưỡng 1.3). Điểm LiDAR 44, cách xe 47.39 m, score 0.714, class 3 nhất quán, IoU 0.547. Track 1 frame (f0). Nhãn chiều dài lớn hơn 57% so với dự đoán; pattern tương tự 04-size-L1200-7."
+  },
+  {
+    "ep": "03-id-L1334-48",
+    "root_cause": "SNS",
+    "evidence": "Nhãn 1334 có 0 điểm LiDAR ở 13 frame liên tiếp (38–50) rồi 25–31 điểm từ frame 51, dù vật đứng yên (0,1 m/s), cách 29 m ở góc −3° đến −6° phía trước xe. Hộp dự đoán khớp ở frame 48 (v2 ID 20237, v1 ID 20240) cũng có 0 điểm và score 0,38, giống hệt ở hai bản: tracker giữ chỗ hộp chứ detector không thấy vật, và ID đổi sau khoảng trống 10 frame không khớp. Cùng đoạn sequence_03 frame 39–50, trong cung [−120°; 60°) có 127/139 hộp < 8 điểm, ngoài cung 0/57, riêng cung ±20° phía trước 102/102; trung vị khoảng cách của hộp < 8 điểm 30,1 m so với 31,9 m của hộp ≥ 8 điểm, nên mất điểm theo cung góc chứ không theo khoảng cách. Giả thuyết còn lại: nhãn nội suy qua đoạn không thấy vật (LBL); phép đo phân biệt: nhãn 1334 có keyframe thật trong frame 38–50 không."
+  },
+  {
+    "ep": "03-id-L1353-47",
+    "root_cause": "MDL",
+    "evidence": "id 1 frame (f47). Track 1353 khớp liên tục f44–59 nhưng pred ID đổi từ 20227 sang 20230 tại f47. Điểm LiDAR 20, cách xe 35.62 m, tốc độ 0.068 m/s (đứng yên), IoU 0.89, score 0.558, nhãn ổn định (yaw_jump 5.1°, size_jump 0.1 m²). Hai pred track gần nhau (20227, 20230) gây model hoán đổi gán."
+  },
+  {
+    "ep": "05-size-L1350-24",
+    "root_cause": "MDL",
+    "evidence": "Nhãn class 3 hai frame (24, 25) dài 8,7 và 12,0 m, v2 dự đoán 5,4 và 7,4 m (0,62 lần ở cả hai frame) còn v1 8,7 và 11,9 m. Trên 125 hộp class 3 v2 đã khớp, cả 125/125 bị gắn cờ size (tỉ số l/w/h so với nhãn > 1,3), còn v1 là 0/125; chiều dài trung vị nhãn 11,67 m, v1 11,59 m, v2 7,18 m (0,61 lần), nên độ co là của v2. 97 điểm ở 67,4 m, gần khoảng đứt (frame 26); đám điểm mẫu quá ít (< 15 điểm mẫu trong vùng nhãn) nên không đo được độ dài vật. Giả thuyết còn lại: nhãn nhảy chiều dài 8,7 → 12,0 m (×1,38) trong 1 frame ở 67 m (LBL, CV diện tích 0,145); phép đo phân biệt: v1 theo đúng kích thước nhãn ở cả hai frame và tỉ lệ v2/nhãn không đổi (0,62), nên độ co là của v2."
+  },
+  {
+    "ep": "02-id-L1319-46",
+    "root_cause": "MDL",
+    "evidence": "Nhãn class 5 (vật nhỏ 0,8×0,8×1,7 m) ở 44 m: v2 khớp ở frame 40 (ID 20203), mất track 5 frame (41–45) dù nhãn có 52, 164, 196, 61, 28 điểm, rồi khớp lại ở frame 46 với ID 20221 (IoU 0,43, score 0,63). v1 khớp 6/7 frame từ 40 đến 46 với một ID (20211), chỉ bỏ frame 43. Điểm đủ ở 5 frame bị bỏ nên không phải SNS; lỗi gốc là v2 bỏ track, ID đổi là hệ quả; phù hợp suy giảm class 5 của v2 (recall 44,3% so với 84,5%, ở 30–50 m 62,4% so với 87,6%). Giả thuyết còn lại: SNS vì chỉ còn 13 điểm ở frame 46, và nhãn có độ trôi diện tích CV 0,29; phép đo phân biệt: v1 vẫn khớp ở frame 46 với 13 điểm đó nên số điểm thấp không giải thích được việc v2 bỏ."
+  },
+  {
+    "ep": "05-size-L1364-26",
+    "root_cause": "PRC",
+    "evidence": "near_gap True: sequence 05 có khoảng đứt tại frame 26; episode bắt đầu đúng tại f26–27. lab_size_jump 3.42 m² (thay đổi kích thước lớn trong track 2 frame). lab l = 9.88 m, pred l = 6.24 m (tỉ lệ 1.58), score 0.989, điểm LiDAR 208. Khoảng đứt dữ liệu tại f26 nhiều khả năng gây lệch frame nhãn/dữ liệu."
+  },
+  {
+    "ep": "04-id-L1239-25",
+    "root_cause": "MDL",
+    "evidence": "id 1 frame (f25). Cả v1 và v2 bỏ sót track 1239 ở f22–24 (3 frame) rồi reacquire với pred ID mới tại f25 (score 0.99, IoU 0.751). Điểm LiDAR 140, cách xe 31.38 m, speed 14.14 m/s. lab_size_jump 1.55 m²: nếu size jump kéo IoU xuống dưới 0.3 ở f22–24 thì nguyên nhân là LBL; phân biệt bằng kiểm IoU giữa nhãn và pred ở f22–24."
+  },
+  {
+    "ep": "05-id-P20327-33",
+    "root_cause": "LBL",
+    "evidence": "Track dự đoán chuyển từ nhãn 1459 (class 1) ở frame 33 sang nhãn 1447 (class 2) ở frame 34, nhưng hai nhãn trùng nhau hoàn toàn: tâm cách 0,01 m, IoU BEV 1,00, kích thước 4,60×2,27 và 4,59×2,27 m, 62 điểm ở 62,8 m. Nhãn 1459 chỉ tồn tại 1 frame (33) còn 1447 tồn tại frame 31–35, nên đổi ID do nhãn thừa ở 1 frame. v1 cũng có episode id ở cùng chỗ. Toàn tập 25 cặp nhãn trùng, 25/25 khác class, 24/25 xa khoảng đứt (±2 frame); episode này gần khoảng đứt ở frame 36 nhưng nhãn trùng xảy ra cả ở nơi không có khoảng đứt nên không quy cho PRC. Giả thuyết còn lại: PRC (nhãn thừa quanh khoảng đứt); phép đo: chỉ 1/25 cặp trùng nằm gần khoảng đứt."
+  },
+  {
+    "ep": "04-id-L1239-21",
+    "root_cause": "SNS",
+    "evidence": "Nhãn 1239 ở góc 180° (phía sau xe), 43,1 m có 0 điểm ở 9 frame liên tiếp (16–24), rồi 140 điểm ở frame 25 và tăng dần tới 4487 ở frame 40. 16/16 hộp nhãn khác cùng cung góc (±25°) và dải khoảng cách (±8 m) trong frame 16–24 cũng < 8 điểm (trung vị 0), nên là mất điểm cả vùng chứ không riêng nhãn này. Hộp dự đoán khớp ở frame 21 (v2 ID 20159, v1 ID 20169) cũng có 0 điểm và score 0,48, chỉ tồn tại 1 frame, giống hệt ở hai bản: tracker giữ chỗ hộp, ID đổi sau khoảng trống 4 frame và không riêng v2. Giả thuyết còn lại: nhãn đặt trước khi vật vào vùng quét (LBL); phép đo phân biệt: nếu là LBL thì các nhãn khác trong cùng cung góc sẽ có điểm, nhưng 16/16 hộp cùng vùng đều < 8 điểm. Chưa phân biệt mất điểm do cảm biến với che khuất."
+  },
+  {
+    "ep": "03-id-L1261-49",
+    "root_cause": "LBL",
+    "evidence": "pts_med = 0, pts_min = 0 điểm LiDAR trong hộp nhãn dù chỉ cách xe 14.82 m. Track 1261 bị bỏ sót bởi cả v1 lẫn v2 ở f46–48 và f50; chỉ khớp 1 frame (f49) với IoU 0.945. Hộp nhãn không có điểm LiDAR ở cự ly gần cho thấy nhãn bị lệch hoặc là phantom annotation."
+  },
+  {
+    "ep": "04-size-L1346-27",
+    "root_cause": "MDL",
+    "evidence": "Nhãn class 3 dài ổn định 10,0–10,9 m trong 7 frame (27–33), v2 dự đoán 6,1–6,7 m (0,60–0,64 lần nhãn) còn v1 9,8–10,8 m. Trên 125 hộp class 3 v2 đã khớp, cả 125/125 bị gắn cờ size (tỉ số l/w/h so với nhãn > 1,3), còn v1 là 0/125; chiều dài trung vị nhãn 11,67 m, v1 11,59 m, v2 7,18 m (0,61 lần), nên độ co là của v2. 431 điểm trung vị ở 38,1 m; đám điểm dọc trục nhãn dài 9,3–9,8 m ở frame 28–31, khớp nhãn chứ không khớp v2. Không gần khoảng đứt. Giả thuyết còn lại: nhãn quá dài so với vật (LBL), bị loại vì đám điểm cho thấy vật dài 9,3–9,8 m và nhãn ổn định."
+  },
+  {
+    "ep": "01-id-P20231-43",
+    "root_cause": "LBL",
+    "evidence": "Track dự đoán chuyển từ nhãn 1350 (class 1, khớp IoU 0,90 và 0,94 ở frame 41–42) sang nhãn 1339 (class 2, IoU 0,75 ở frame 43). Hai nhãn chồng nhau gần hoàn toàn: tâm cách 0,10 m, IoU BEV 0,94, kích thước 4,21×2,06 và 4,06×2,04 m, cùng 125–126 điểm ở 36,6 m. Hộp dự đoán ở frame 43 chỉ chứa 9 điểm so với 72 và 107 điểm ở frame 41–42, nên khớp rơi sang nhãn thứ hai. Toàn tập có 25 cặp nhãn trùng (IoU ≥ 0,9, khác ID), 25/25 khác class, 24/25 xa khoảng đứt (±2 frame) nên không phải PRC; v1 cũng có episode id ở cùng chỗ. Giả thuyết còn lại: hộp dự đoán v2 suy giảm ở frame 43 (MDL); phép đo phân biệt: gộp hai nhãn thành một rồi đếm lại IDSW của track dự đoán này."
+  },
+  {
+    "ep": "03-miss-L1329-38",
+    "root_cause": "SNS",
+    "evidence": "Nhãn 1329 (class 1, 4,5 m) có 0 điểm LiDAR ở cả 12 frame bị bỏ (trong khoảng 38–50), khi vật di chuyển từ 49 m đến 22 m ở góc −3° đến −9° phía trước xe, rồi có 78 điểm từ frame 51. v1 bỏ y hệt (0/12 frame khớp) nên không riêng v2; recall cùng frame v1 = v2 = 78/204. Cùng đoạn sequence_03 frame 39–50, 102/102 hộp nhãn trong cung ±20° phía trước có < 8 điểm, so với 0/57 ngoài cung [−120°; 60°), nên là mất điểm theo cung góc. Giả thuyết còn lại: nhãn nội suy qua đoạn không thấy vật (LBL); phép đo phân biệt: nhãn 1329 có keyframe thật trong frame 38–50 không."
+  },
+  {
+    "ep": "05-miss-L1555-45",
+    "root_cause": "SNS",
+    "evidence": "pts_med = 0, pts_min = 0 điểm LiDAR trong hộp, cách xe 54.5 m (xa). Cả v1 và v2 bỏ sót toàn bộ track (3 frame, track_len = 3). lab_size_jump 3.34 m². 0 điểm LiDAR ở cự ly 54.5 m xác nhận cảm biến không thu được tín hiệu đủ ở khoảng cách này."
+  },
+  {
+    "ep": "03-miss-L1261-44",
+    "root_cause": "PRC",
+    "evidence": "miss 6 frame (f44–f50), cả v1 và v2 đều bỏ sót, track dài 39 frame. Hộp nhãn có 0 điểm LiDAR ở cả 7 frame f44–f50 dù cách xe 14.82 m, rồi f51=701 và f52=703 điểm. Cùng các frame đó, 56–76% hộp nhãn khác của sequence_03 cũng có 0 điểm (f44: 14/21, f48: 16/21), trong khi f51–f54 là 0%. co_eps = 41. Nhiều track cùng mất điểm trong cùng đoạn frame cho thấy nhãn lệch so với dữ liệu, không phải lỗi riêng của track này. Giả thuyết còn lại: LBL (nhãn của riêng track 1261 bị lệch); phân biệt bằng so với các track lân cận cùng frame, và 56–76% hộp khác cũng 0 điểm nên nghiêng PRC."
+  },
+  {
+    "ep": "03-miss-L1259-48",
+    "root_cause": "LBL",
+    "evidence": "pts_med = 0, pts_min = 0 điểm LiDAR trong hộp nhãn dù cách xe 19.67 m. Cả v1 và v2 bỏ sót 3 frame (f48–f50) trong khi khớp trước (f45–47) và sau (f51+). Nhãn ổn định (yaw_jump 1.8°, size_jump 0.84 m²). 0 điểm ở cự ly gần cho thấy nhãn bị lệch."
+  },
+  {
+    "ep": "01-miss-L1371-45",
+    "root_cause": "LBL",
+    "evidence": "lab_yaw_jump 178.8° và lab_size_jump 1.17 m². v2 bỏ sót 4 frame (f45–f48) trong khi v1 khớp f46–48. Điểm LiDAR 16, cách xe 36.25 m. Hướng nhãn lật 180° gây suy giảm khớp ở v2. Cùng track với 01-id-L1371-49 cũng có yaw_jump 178.8°."
+  },
+  {
+    "ep": "04-miss-L1131-1",
+    "root_cause": "MDL",
+    "evidence": "miss 3 frame (f1–f3), toàn bộ track 1131 (class 5). v2 bỏ sót cả 3 frame, v1 khớp cả 3. Điểm LiDAR trong hộp f1=104, f2=60, f3=26 (min 26), cách xe 23.53 m, nhãn size 0.8×0.8×1.7 m ổn định. Có khoảng đứt ngay sau (gaps [4, 7]), nhưng tỉ lệ nhãn bị v2 bỏ sót trong 1 frame quanh khoảng đứt của sequence_04 là 15.9% (24/151), thấp hơn 25.7% (327/1271) ở các frame khác nên khoảng đứt không giải thích được, và tỉ lệ hộp nhãn 0 điểm ở f0–f3 là 0%. Class 5: recall v2 44.3% so với v1 84.5%. Giả thuyết còn lại: PRC vì near_gap; phân biệt bằng so với v1, v1 khớp cả 3 frame nên nghiêng MDL."
+  },
+  {
+    "ep": "01-miss-L1347-39",
+    "root_cause": "MDL",
+    "evidence": "miss 10 frame không liên tiếp (f39–f54): v2 chỉ khớp 6/16 frame của track 1347, v1 khớp 14/16 frame. Điểm LiDAR trong hộp trung vị 85.5 (min 3), chỉ 3 frame dưới 20 điểm (f40=3, f44=17, f51=34 là hơn 20); phần lớn frame bị v2 bỏ sót vẫn có 80–120 điểm. Cách xe 14.11 m, tốc độ 0.078 m/s (đứng yên), nhãn ổn định (size_jump 0.26 m²), sequence_01 không có khoảng đứt. Class 5: recall gộp v2 = 44.3% (231/522) so với v1 = 84.5% (441/522), nên nhiều khả năng v2 yếu ở class 5. Giả thuyết còn lại: SNS ở f40 (3 điểm), nhưng không giải thích 9 frame còn lại."
+  },
+  {
+    "ep": "05-miss-L1502-42",
+    "root_cause": "PRC",
+    "evidence": "miss 3 frame (f42–f44), cả v1 và v2 đều bỏ sót, track dài 5 frame, cách xe 27.46 m. Điểm LiDAR trong hộp nhãn: f40=67, f41=2923, rồi f42=0, f43=0, f44=0 (từ 2923 xuống 0 trong 1 frame khi vật đang di chuyển). Cùng lúc, tỉ lệ hộp nhãn có 0 điểm của sequence_05 tăng lên 21%, 29%, 29% ở f42–f44 (0% ở f15–f37), rồi lên 51–75% ở f45–f47. lab_size_jump 2.06 m². Nhiều hộp cùng mất điểm trong cùng đoạn frame cho thấy nhãn lệch so với dữ liệu. Giả thuyết còn lại: LBL (riêng track này); phân biệt bằng 2/2 hộp nhãn lân cận cũng 0 điểm ở f43–f44. Mức dồn kém sequence_03 nên độ chắc thấp hơn."
+  },
+  {
+    "ep": "04-miss-L1246-20",
+    "root_cause": "MDL",
+    "evidence": "Nhãn 1246 (class 1, xe dài 4,0 m) có 590, 990, 1058 điểm ở 15,0, 11,0, 13,4 m ở frame 20–22 nhưng v2 bỏ sót; v1 khớp cả ba frame với IoU 0,90, 0,91, 0,90 (tâm cách ≤ 0,1 m). Ở v2 dự đoán gần nhất cách 3,9–5,3 m, IoU 0, đã khớp nhãn khác. Tỉ lệ bỏ track: v2 4/8, v1 1/8. Xe gần, rất nhiều điểm, nhãn ổn định mà chỉ v2 bỏ: lỗi mô hình; giả thuyết nhãn lệch (LBL) bị loại vì v1 khớp IoU 0,90. Frame 24 (64 điểm, 36,6 m) cả v1 lẫn v2 đều bỏ nên không thuộc phần lỗi riêng của v2 và không dùng để kết luận."
+  },
+  {
+    "ep": "03-miss-L1244-21",
+    "root_cause": "PRC",
+    "evidence": "miss 3 frame (f21–f23), cả v1 và v2 đều bỏ sót, track chỉ dài 3 frame. Khoảng đứt dữ liệu ngay trước f21 (gaps [5, 21]). Điểm LiDAR trong hộp nhãn: f21=251, f22=0, f23=0. Cùng lúc, ở sequence_03 tỉ lệ hộp nhãn có 0 điểm là 60% tại f22 và 75% tại f23 (so với 0% ở f0–f18 và f31–f37), trải khắp các hướng, nên không phải mất điểm theo vùng của cảm biến. co_eps = 83 episode khác cùng khoảng frame. Hình dạng này khớp PRC (nhãn lệch so với dữ liệu sau khoảng đứt). Giả thuyết còn lại: SNS với 38.25 m; phân biệt bằng tỉ lệ hộp 0 điểm ở cự ly gần cùng frame."
+  },
+  {
+    "ep": "04-fp-P20268-56",
+    "root_cause": "LBL",
+    "evidence": "fp 4 frame (f56–f59), pred track 20268 score 0.898, điểm LiDAR trong hộp pred f56=20, f57=128, f58=1096, f59=287, di chuyển liên tục (y từ -48.7 m đến 20.8 m, khoảng 23 m/frame). v1 khớp cùng pred track này với track nhãn 1393 ở f52–f56, nhưng track nhãn 1393 chỉ dài đến f56; ở f57–f59 không có hộp nhãn nào trong 6 m quanh pred. Vật có 1096 điểm ở f58 nên là vật thật, và nhãn ngừng sớm. Giả thuyết còn lại: MDL (v2 tạo pred dư); phân biệt bằng so với v1: v1 cũng có pred track này đến f56, nên không phải pred mới của v2."
+  },
+  {
+    "ep": "03-fp-P20146-22",
+    "root_cause": "PRC",
+    "evidence": "fp 3 frame (22–24) ngay sau khoảng đứt ở frame 21, hộp dự đoán ở 86,7 m có 10–14 điểm, score 0,65; v1 cũng fp ở 3/3 frame nên không riêng v2. Ở frame 22 và 23 nhãn gần nhất cách 12,2 m với độ lệch dọc trục y +12,0 và +12,1 m, sát quãng đường ego mỗi frame (12,0 m), còn lệch ngang 2,4 và 1,4 m (chấp nhận được ở 87 m); ở frame 24 không có nhãn nào trong 47 m (chỉ còn 16 nhãn). Cả sequence_03 frame 22–26 dự đoán lệch nhãn khoảng một frame ego (17/35 nhãn khớp sau khi dịch so với 1/35 khi không dịch), nên nghiêng về PRC cho 2/3 frame của episode; frame 24 chưa giải thích được. Mã tạm: giả thuyết còn lại là vật xa thật chưa được gán nhãn (LBL); phép đo phân biệt: dịch nhãn đúng 1 frame ego rồi xem hộp này có nhãn trong 1 m không (hiện còn 1,4–2,4 m)."
+  },
+  {
+    "ep": "02-fp-P20264-11",
+    "root_cause": "MDL",
+    "evidence": "fp 3 frame (f11–f13), pred track 20264 có 0 điểm LiDAR trong hộp cả 3 frame (pts_med=0), score 0.415 (thấp), cách xe 29.63 m. Không có hộp nhãn nào trong 22 m quanh vị trí pred (nhãn gần nhất 22.1–25.7 m) và v1 cũng không có pred nào trong 22 m. Hộp dự đoán nằm trên vùng không có điểm LiDAR nên không phải vật thật bị thiếu nhãn; đây là dự đoán ảo của v2. Sequence_02 gần như sạch lỗi nhãn 0 điểm (1/1079 hộp nhãn có 0 điểm), nên không nghi PRC. Giả thuyết còn lại: LBL nếu có vật thật mà LiDAR không thấy; phân biệt bằng ảnh camera nếu có."
+  },
+  {
+    "ep": "04-miss-L1105-0",
+    "root_cause": "PRC",
+    "evidence": "near_gap True: sequence 04 có khoảng đứt tại frame 4; episode nằm ngay trước (f0–f3). Điểm LiDAR trung vị 88.5, cách xe 19.34 m. v2 bỏ sót 3/4 frame (f0, f2, f3) trong khi v1 khớp đủ 4 frame. lab_yaw_jump 27.0° là nguyên nhân thay thế (LBL); phân biệt bằng so sánh tỉ lệ episode bị bỏ sót trong 2 frame quanh gap với phần còn lại của sequence."
+  },
+  {
+    "ep": "02-miss-L1221-15",
+    "root_cause": "MDL",
+    "evidence": "Nhãn class 5 (nhỏ, dài 0,4–0,8 m) bị v2 bỏ sót 6 frame (15, 17, 18, 21, 22, 23) với 26, 56, 122, 162, 67, 37 điểm (trung vị 61,5) ở 12,6–37 m. v1 khớp 5/6 frame đó (IoU 0,65–0,89); ở v2 dự đoán gần nhất cách 6,6–11,0 m (IoU 0) và đã khớp nhãn khác. Tỉ lệ bỏ track: v2 6/12 so với v1 1/12. Điểm đủ nên không phải SNS; trùng mẫu hình class 5 ở 10–30 m của v2 (20,1% so với 95,1% khi ≥ 8 điểm). Giả thuyết còn lại: LBL (nhãn rất nhỏ 0,4–0,8 m, nhỏ hơn cỡ trung vị class 5), bị loại vì v1 khớp cùng nhãn đó với IoU 0,65–0,89; frame 15 chỉ 26 điểm ở 37 m nhưng v1 cũng bỏ nên không dùng để kết luận."
+  },
+  {
+    "ep": "02-miss-L1313-37",
+    "root_cause": "MDL",
+    "evidence": "miss 7 frame không liên tiếp (f37–f45), class 5, cách xe trung vị 28.28 m. v2 chỉ khớp 5/12 frame của track 1313 (f39, f42, f46, f47, f48), v1 khớp 10/12 (f39–f48). v2 bỏ sót f41=92, f43=162, f44=61 điểm LiDAR trong khi v1 vẫn khớp đúng những frame đó, nên không phải thiếu điểm. Riêng f37–f40 chỉ 5–13 điểm ở cự ly 27–63 m nên phần đầu có thể là SNS. Class 5: recall v2 44.3% so với v1 84.5%. Sequence_02 có 0/98 hộp nhãn 0 điểm quanh khoảng đứt nên không nghi PRC. Giả thuyết còn lại: LBL (nhãn có size 0.8×0.8×1.7 m giống kích thước mặc định, yaw_jump 47°); phân biệt bằng kiểm hộp nhãn có ôm cụm điểm ở f41–f44 không."
+  }
+]
